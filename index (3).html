@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Ilmuwan Data Muda (Associate Data Scientist)</title>
+<meta name="description" content="Latihan 50 soal pilihan ganda Ilmuwan Data Muda dengan pembahasan setiap pilihan jawaban.">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1b2333; --muted:#5d6778; --line:#e2e6ef;
+  --brand:#2457d6; --brand-soft:#e8eefc; --ok:#13804a; --ok-soft:#e5f6ec; --bad:#c22f2f; --bad-soft:#fdeaea;
+  --warn:#9a6700; --warn-soft:#fff4d6; --radius:14px; --shadow:0 1px 2px rgba(20,30,60,.06),0 6px 24px rgba(20,30,60,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1420; --card:#171e2d; --ink:#e7ebf3; --muted:#9aa4b6; --line:#2a3346;
+    --brand:#6d97ff; --brand-soft:#1e2a47; --ok:#4fd08b; --ok-soft:#14301f; --bad:#ff7b7b; --bad-soft:#3a1a1d;
+    --warn:#f2c14e; --warn-soft:#33290f; --shadow:none; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+header.top h1{font-size:1.05rem;margin:0;font-weight:650}
+header.top .sub{color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.hidden{display:none!important}
+h2{margin:0 0 6px;font-size:1.5rem;line-height:1.25}
+p.lead{color:var(--muted);margin:0 0 18px}
+label.fld{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem}
+input[type=text]:focus{outline:2px solid var(--brand);border-color:transparent}
+.opts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.choice input{margin-top:4px;accent-color:var(--brand)}
+.choice b{display:block;font-size:.95rem}
+.choice span{color:var(--muted);font-size:.83rem}
+.choice:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;font-weight:600}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:18px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:.78rem;font-weight:650}
+
+/* quiz */
+.qbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:.9rem;color:var(--muted)}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress>i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+.qtext{font-size:1.15rem;font-weight:600;margin:10px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin:0 0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:500}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-weight:700;font-size:.85rem}
+.opt .body{flex:1}
+.opt .why{display:none;margin-top:6px;font-size:.88rem;color:var(--muted);font-weight:400}
+.opt.picked{border-color:var(--brand);background:var(--brand-soft)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:inherit}
+.reveal .opt .why{display:block}
+.verdict{display:none;padding:10px 14px;border-radius:10px;margin:4px 0 14px;font-weight:650}
+.verdict.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.verdict.bad{display:block;background:var(--bad-soft);color:var(--bad)}
+.verdict.skip{display:block;background:var(--warn-soft);color:var(--warn)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:6px;word-break:break-word}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:18px}
+.grid button{padding:7px 0;font-size:.8rem;border-radius:8px;font-weight:600}
+.grid button.ans{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.grid button.g-ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.grid button.g-bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.hint{color:var(--muted);font-size:.8rem;margin-top:12px}
+@media (max-width:560px){.grid{grid-template-columns:repeat(5,1fr)}.qtext{font-size:1.05rem}h2{font-size:1.3rem}}
+
+/* result */
+.score{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{--p:0;width:130px;height:130px;border-radius:50%;background:conic-gradient(var(--c,var(--brand)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring>div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:1.7rem;display:block;line-height:1}
+.ring small{color:var(--muted);font-size:.75rem}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.review-item{border-top:1px solid var(--line);padding:16px 0}
+.review-item .qtext{font-size:1rem;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tabs button{padding:6px 12px;font-size:.85rem}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:24px}
+@media print{body{background:#fff}.btns,.nav,.grid,.tabs,header.top button{display:none!important}.card{box-shadow:none;border:none}.opt .why{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Kuis Ilmuwan Data Muda</h1>
+      <div class="sub">Associate Data Scientist · 50 soal pilihan ganda</div>
+    </div>
+    <span class="pill" id="timer" aria-live="off">00:00</span>
+  </header>
+
+  <!-- MULAI -->
+  <section id="scr-start" class="card">
+    <h2>Latihan Pertanyaan Tertulis Pilihan Ganda</h2>
+    <p class="lead">Materi: mengumpulkan, menelaah, memvalidasi, membersihkan, dan mengkonstruksi data, serta menentukan objek dan label data. Setiap pilihan jawaban dilengkapi pembahasan.</p>
+
+    <label class="fld" for="nama">Nama peserta</label>
+    <input type="text" id="nama" placeholder="Tulis nama Anda" autocomplete="name">
+
+    <label class="fld">Mode</label>
+    <div class="opts-row">
+      <label class="choice"><input type="radio" name="mode" value="belajar" checked><div><b>Belajar</b><span>Pembahasan langsung muncul setelah setiap jawaban.</span></div></label>
+      <label class="choice"><input type="radio" name="mode" value="ujian"><div><b>Ujian</b><span>Pembahasan baru muncul setelah semua soal dikumpulkan.</span></div></label>
+    </div>
+
+    <label class="fld">Jumlah soal</label>
+    <div class="opts-row" id="jumlah">
+      <label class="choice"><input type="radio" name="jml" value="50" checked><div><b>50 soal</b><span>Semua soal</span></div></label>
+      <label class="choice"><input type="radio" name="jml" value="20"><div><b>20 soal</b><span>Diambil acak dari 50 soal</span></div></label>
+    </div>
+
+    <label class="fld">Pengaturan</label>
+    <div class="opts-row">
+      <label class="choice"><input type="checkbox" id="acakSoal" checked><div><b>Acak urutan soal</b></div></label>
+      <label class="choice"><input type="checkbox" id="acakOpsi" checked><div><b>Acak urutan pilihan</b></div></label>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="btnMulai">Mulai Kuis</button>
+    </div>
+    <div class="stats" id="lastInfo"></div>
+  </section>
+
+  <!-- KUIS -->
+  <section id="scr-quiz" class="card hidden">
+    <div class="qbar"><span id="qnum">Soal 1 dari 50</span><span class="pill" id="qtopic">Topik</span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <div id="qbox">
+      <div class="qtext" id="qtext"></div>
+      <div class="verdict" id="verdict"></div>
+      <div id="opts"></div>
+    </div>
+    <div class="nav">
+      <button id="btnPrev">← Sebelumnya</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button id="btnFinish">Kumpulkan</button>
+        <button class="primary" id="btnNext">Berikutnya →</button>
+      </div>
+    </div>
+    <div class="grid" id="grid" aria-label="Navigasi nomor soal"></div>
+    <div class="hint">Pintasan keyboard: tekan A–D atau 1–4 untuk memilih jawaban, ← → untuk berpindah soal.</div>
+  </section>
+
+  <!-- HASIL -->
+  <section id="scr-result" class="card hidden">
+    <div class="score">
+      <div class="ring" id="ring"><div><span><b id="pct">0%</b><small id="frac">0/0</small></span></div></div>
+      <div>
+        <h2 id="resTitle">Hasil</h2>
+        <div id="resBadge"></div>
+        <p class="lead" id="resMeta" style="margin-top:8px"></p>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Topik</th><th class="num">Benar</th><th style="width:35%">Capaian</th></tr></thead>
+      <tbody id="topicTbl"></tbody>
+    </table>
+
+    <div class="btns">
+      <button class="primary" id="btnUlangSalah">Ulangi soal yang salah</button>
+      <button id="btnUlang">Ulangi dari awal</button>
+      <button id="btnCetak">Cetak / simpan PDF</button>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-f="all" class="on">Semua pembahasan</button>
+      <button data-f="wrong">Salah / kosong saja</button>
+      <button data-f="right">Benar saja</button>
+    </div>
+    <div id="review"></div>
+  </section>
+
+  <footer>Soal 1–20 bersumber dari FR.IA.05.A Pertanyaan Tertulis Pilihan Ganda, skema Ilmuwan Data Muda. Soal 21–50 adalah soal latihan tambahan.</footer>
+</div>
+
+<script>
+// Bank soal: 1–20 dari FR.IA.05.A (Ilmuwan Data Muda), 21–50 soal tambahan.
+// Format: { t: topik, q: pertanyaan, o: [[opsi, pembahasan], ...], a: indeks jawaban benar (0 = a) }
+// Teks di antara `backtick` ditampilkan sebagai kode.
+const BANK = [
+{t:"Mengumpulkan Data",q:"Manakah metode yang paling efisien untuk memuat dataset CSV langsung dari repositori GitHub menggunakan library Pandas?",o:[
+["`pd.read_sql()`","Salah. Fungsi ini membaca hasil query dari database SQL, bukan file CSV dari URL."],
+["`pd.read_csv('url_raw_file')`","Benar. `read_csv` bisa langsung menerima URL. Gunakan link versi *raw* (raw.githubusercontent.com) agar yang terbaca isi CSV, bukan halaman HTML GitHub."],
+["`pd.read_excel()`","Salah. Fungsi ini untuk file Excel (.xlsx/.xls), bukan CSV."],
+["`pd.read_json()`","Salah. Fungsi ini untuk file berformat JSON, bukan CSV."]],a:1},
+{t:"Menelaah Data",q:"Sebelum melakukan pengolahan, langkah awal untuk melihat ringkasan tipe data dan jumlah baris yang tidak kosong adalah...",o:[
+["`df.describe()`","Salah. `describe()` menampilkan statistik deskriptif (mean, std, min, kuartil), bukan tipe data tiap kolom."],
+["`df.head()`","Salah. `head()` hanya menampilkan 5 baris pertama sebagai contoh isi data."],
+["`df.info()`","Benar. `info()` menampilkan jumlah baris, nama kolom, jumlah nilai non-null, tipe data (dtype), dan penggunaan memori."],
+["`df.columns`","Salah. Atribut ini hanya berisi daftar nama kolom."]],a:2},
+{t:"Mengumpulkan Data",q:"Apa yang dimaksud dengan metadata dalam proses pengumpulan data?",o:[
+["Data hasil prediksi","Salah. Hasil prediksi adalah keluaran model, bukan metadata."],
+["Data tentang data (seperti definisi kolom dan sumber data)","Benar. Metadata menjelaskan data itu sendiri: arti tiap kolom, satuan, sumber, waktu pengumpulan, lisensi, dan sebagainya."],
+["Data yang sudah dibersihkan","Salah. Data bersih tetap data biasa, bukan keterangan tentang data."],
+["Proses penghapusan data","Salah. Itu sebuah proses, bukan jenis data."]],a:1},
+{t:"Mengumpulkan Data",q:"Saat mengumpulkan data dari file CSV, parameter `index_col` dalam Pandas digunakan untuk...",o:[
+["Menentukan kolom yang akan dijadikan indeks baris","Benar. Contoh: `pd.read_csv('data.csv', index_col='id')` menjadikan kolom id sebagai label baris."],
+["Menghapus kolom tertentu","Salah. Untuk memilih atau membuang kolom saat membaca, gunakan `usecols`, atau `df.drop()` setelah dibaca."],
+["Menentukan tipe data kolom","Salah. Tipe data diatur dengan parameter `dtype`."],
+["Mengurutkan data berdasarkan abjad","Salah. Pengurutan dilakukan dengan `sort_values()` atau `sort_index()`."]],a:0},
+{t:"Mengumpulkan Data",q:"Manakah dari berikut ini yang merupakan format data terstruktur yang umum dikumpulkan dalam Data Science?",o:[
+["Video MP4","Salah. Video adalah data tidak terstruktur."],
+["File CSV atau Excel","Benar. Data terstruktur tersusun dalam baris dan kolom (tabel) dengan skema yang jelas, seperti CSV, Excel, atau tabel database."],
+["Gambar JPEG","Salah. Gambar adalah data tidak terstruktur (kumpulan piksel)."],
+["Rekaman audio","Salah. Audio adalah data tidak terstruktur."]],a:1},
+{t:"Menelaah Data",q:"Teknik statistik yang digunakan untuk melihat persebaran data numerik dan mendeteksi pencilan (outlier) secara visual adalah...",o:[
+["Pie Chart","Salah. Pie chart menunjukkan proporsi kategori terhadap keseluruhan."],
+["Boxplot","Benar. Boxplot menampilkan median, kuartil (Q1–Q3), dan whisker; titik di luar whisker biasanya adalah outlier."],
+["Bar Chart","Salah. Bar chart membandingkan nilai antar kategori."],
+["Line Chart","Salah. Line chart menunjukkan tren, biasanya terhadap waktu."]],a:1},
+{t:"Menelaah Data",q:"Apa fungsi utama dari perintah `df.describe()` dalam tahap penelaahan data?",o:[
+["Menghapus nilai yang hilang","Salah. Itu fungsi `dropna()`."],
+["Menampilkan statistik deskriptif seperti mean, median, dan standar deviasi","Benar. `describe()` menampilkan count, mean, std, min, 25%, 50% (median), 75%, dan max untuk kolom numerik."],
+["Mengubah tipe data kolom","Salah. Itu fungsi `astype()`."],
+["Melakukan normalisasi data","Salah. Normalisasi dilakukan dengan, misalnya, `MinMaxScaler`."]],a:1},
+{t:"Menelaah Data",q:"Jika Anda ingin mengetahui hubungan linear antara dua variabel numerik, teknik manakah yang paling tepat?",o:[
+["Analisis Korelasi (Correlation Matrix)","Benar. Korelasi (misalnya Pearson) mengukur kekuatan dan arah hubungan linear antar variabel numerik, dari −1 sampai +1."],
+["Value Counts","Salah. `value_counts()` menghitung frekuensi tiap nilai pada satu kolom."],
+["Grouping","Salah. `groupby()` mengelompokkan data untuk agregasi, bukan mengukur hubungan linear."],
+["Sorting","Salah. Sorting hanya mengurutkan data."]],a:0},
+{t:"Menelaah Data",q:"Apa yang diindikasikan oleh nilai korelasi sebesar −0.9 antara dua variabel?",o:[
+["Tidak ada hubungan","Salah. Tidak ada hubungan linear ditandai nilai mendekati 0."],
+["Hubungan positif yang sangat lemah","Salah. Tanda negatif berarti hubungannya negatif, dan besarnya 0.9 berarti kuat."],
+["Hubungan negatif yang sangat kuat","Benar. Tanda minus berarti berlawanan arah (satu naik, yang lain turun); nilai absolut 0.9 mendekati 1 sehingga sangat kuat."],
+["Hubungan positif yang sangat kuat","Salah. Hubungan positif kuat ditandai nilai mendekati +1."]],a:2},
+{t:"Menelaah Data",q:"Mengapa pemeriksaan Missing Values penting dilakukan pada tahap penelaahan?",o:[
+["Untuk menambah jumlah baris data","Salah. Pemeriksaan tidak menambah data."],
+["Untuk memahami kualitas data dan menentukan strategi penanganan nantinya","Benar. Dengan mengetahui jumlah dan pola nilai kosong, kita bisa memutuskan apakah baris dihapus, diimputasi, atau kolom dibuang."],
+["Agar tampilan data lebih menarik","Salah. Tujuannya kualitas data, bukan tampilan."],
+["Untuk mengubah semua nilai menjadi nol","Salah. Mengganti semua nilai kosong dengan nol tanpa pertimbangan justru bisa merusak data."]],a:1},
+{t:"Membersihkan Data",q:"Teknik mengisi nilai yang kosong (missing values) dengan nilai rata-rata atau median disebut sebagai...",o:[
+["Normalisasi","Salah. Normalisasi mengubah skala nilai, misalnya ke rentang 0–1."],
+["Imputasi","Benar. Imputasi adalah pengisian nilai yang hilang dengan nilai pengganti seperti mean, median, modus, atau hasil model."],
+["Standarisasi","Salah. Standarisasi mengubah data agar mean 0 dan standar deviasi 1."],
+["Encoding","Salah. Encoding mengubah data kategori menjadi angka."]],a:1},
+{t:"Membersihkan Data",q:"Jika sebuah kolom memiliki banyak pencilan (outlier) yang ekstrem, nilai manakah yang lebih aman digunakan untuk mengisi missing values?",o:[
+["Mean (Rata-rata)","Kurang tepat. Mean mudah tertarik oleh nilai ekstrem sehingga isiannya bisa bias."],
+["Median (Nilai tengah)","Benar. Median tahan (robust) terhadap outlier karena hanya bergantung pada urutan data, bukan besar nilainya."],
+["Modus","Kurang tepat. Modus cocok untuk data kategori, kurang mewakili data numerik kontinu."],
+["Nilai Maksimal","Salah. Nilai maksimal justru bisa berupa outlier itu sendiri."]],a:1},
+{t:"Membersihkan Data",q:"Langkah yang tepat untuk menangani nama kolom yang memiliki spasi berlebih di awal atau akhir adalah...",o:[
+["`df.dropna()`","Salah. Fungsi ini menghapus baris/kolom yang mengandung nilai kosong."],
+["`df.columns.str.strip()`","Benar. `str.strip()` menghapus spasi di awal dan akhir teks. Simpan hasilnya: `df.columns = df.columns.str.strip()`."],
+["`df.drop_duplicates()`","Salah. Fungsi ini menghapus baris duplikat."],
+["`df.fillna()`","Salah. Fungsi ini mengisi nilai kosong."]],a:1},
+{t:"Membersihkan Data",q:"Apa konsekuensi dari membiarkan data duplikat dalam dataset pelatihan?",o:[
+["Model menjadi lebih akurat","Salah. Duplikat tidak menambah informasi baru, hanya memberi bobot lebih pada data tertentu."],
+["Model dapat mengalami bias (overfitting) pada data tersebut","Benar. Data yang berulang membuat model terlalu menyesuaikan diri dengan pola itu, dan jika duplikat juga masuk data uji, hasil evaluasi menjadi terlalu optimis."],
+["Waktu pelatihan menjadi lebih cepat","Salah. Data yang lebih banyak justru menambah waktu pelatihan."],
+["Tidak ada pengaruh pada model","Salah. Duplikat dapat mengubah distribusi data dan memengaruhi model."]],a:1},
+{t:"Membersihkan Data",q:"Kapan sebaiknya kita menggunakan metode penghapusan baris (`dropna()`) untuk menangani missing values?",o:[
+["Jika jumlah data yang hilang sangat sedikit dan tidak signifikan","Benar. Menghapus sedikit baris tidak banyak mengurangi informasi, dan caranya sederhana."],
+["Jika semua kolom memiliki nilai kosong","Kurang tepat. Jika nilai kosong tersebar di semua kolom, `dropna()` bisa menghapus sebagian besar data."],
+["Jika kita ingin menambah jumlah data","Salah. `dropna()` justru mengurangi jumlah data."],
+["Jika data tersebut sangat penting untuk dipertahankan","Salah. Data penting sebaiknya diimputasi, bukan dihapus."]],a:0},
+{t:"Menentukan Label Data",q:"Dalam dataset Life Expectancy, variabel “Life Expectancy” (Angka Harapan Hidup) biasanya ditetapkan sebagai...",o:[
+["Fitur (Variabel Independen)","Salah. Fitur adalah variabel yang dipakai untuk memprediksi, misalnya GDP atau angka kematian."],
+["Label (Variabel Dependen/Target)","Benar. Angka harapan hidup adalah nilai yang ingin diprediksi, sehingga menjadi target (y)."],
+["Metadata","Salah. Metadata adalah keterangan tentang data, bukan kolom yang diprediksi."],
+["Konstanta","Salah. Nilainya berbeda-beda antar negara dan tahun, jadi bukan konstanta."]],a:1},
+{t:"Menentukan Label Data",q:"Jika variabel target berupa kategori (contoh: “Sehat” dan “Tidak Sehat”), maka permasalahan data science tersebut adalah...",o:[
+["Regresi","Salah. Regresi digunakan jika target berupa angka kontinu."],
+["Klasifikasi","Benar. Target berupa kelas/kategori diselesaikan dengan klasifikasi; dengan dua kelas disebut klasifikasi biner."],
+["Clustering","Salah. Clustering tidak memakai label (unsupervised)."],
+["Asosiasi","Salah. Asosiasi mencari aturan keterkaitan antar item, misalnya analisis keranjang belanja."]],a:1},
+{t:"Mengkonstruksi Data",q:"Proses mengubah variabel kontinu menjadi beberapa kategori (misalnya angka harapan hidup menjadi “Rendah”, “Sedang”, “Tinggi”) disebut...",o:[
+["Scaling","Salah. Scaling mengubah skala angka, tetapi hasilnya tetap angka kontinu."],
+["Binning/Discretization","Benar. Binning membagi rentang nilai ke dalam interval/kelompok. Di Pandas bisa dengan `pd.cut()` atau `pd.qcut()`."],
+["Normalization","Salah. Normalisasi mengubah skala, bukan membuat kategori."],
+["Imputation","Salah. Imputasi mengisi nilai yang hilang."]],a:1},
+{t:"Menentukan Objek Data",q:"Manakah variabel yang biasanya dikeluarkan dari fitur (X) karena tidak memberikan nilai prediktif yang objektif (terlalu unik)?",o:[
+["Nilai GDP","Salah. GDP adalah indikator ekonomi yang relevan untuk prediksi."],
+["Nama Negara atau ID unik","Benar. Nilai yang unik per baris hanya berfungsi sebagai pengenal; model bisa menghafalnya tanpa belajar pola umum."],
+["Angka Kematian","Salah. Angka kematian sangat relevan terhadap harapan hidup."],
+["Status Negara","Salah. Status (Developed/Developing) adalah kategori dengan sedikit nilai dan bisa informatif."]],a:1},
+{t:"Menentukan Label Data",q:"Tujuan utama dari memisahkan dataset menjadi variabel fitur (X) dan label (y) adalah...",o:[
+["Agar data terlihat rapi","Salah. Kerapian bukan tujuan utamanya."],
+["Menyiapkan struktur data yang sesuai dengan input algoritma machine learning","Benar. Algoritma supervised learning membutuhkan input X (fitur) dan target y, misalnya `model.fit(X, y)`."],
+["Untuk menghapus data yang tidak berguna","Salah. Pemisahan X dan y tidak menghapus data."],
+["Mengurangi ukuran file dataset","Salah. Ukuran data tidak berubah karena pemisahan ini."]],a:1},
+
+// ===== Soal tambahan 21–50 =====
+{t:"Mengumpulkan Data",q:"Sebuah file Excel memiliki beberapa sheet. Parameter `pd.read_excel()` yang digunakan untuk memilih sheet tertentu adalah...",o:[
+["`usecols`","Salah. `usecols` memilih kolom yang dibaca."],
+["`header`","Salah. `header` menentukan baris yang dijadikan nama kolom."],
+["`sheet_name`","Benar. Contoh: `pd.read_excel('data.xlsx', sheet_name='2023')`. Dengan `sheet_name=None`, semua sheet dibaca sekaligus sebagai dictionary."],
+["`index_col`","Salah. `index_col` menentukan kolom indeks baris."]],a:2},
+{t:"Menelaah Data",q:"Perintah `df.shape` menghasilkan `(2938, 22)`. Artinya...",o:[
+["Dataset memiliki 2938 kolom dan 22 baris","Salah. Urutannya terbalik."],
+["Dataset memiliki 2938 baris dan 22 kolom","Benar. `shape` mengembalikan tuple (jumlah baris, jumlah kolom)."],
+["Dataset memiliki 2938 nilai kosong","Salah. Nilai kosong diperiksa dengan `isnull().sum()`."],
+["Dataset memiliki 22 nilai duplikat","Salah. Duplikat diperiksa dengan `duplicated().sum()`."]],a:1},
+{t:"Menelaah Data",q:"Perintah yang tepat untuk menghitung jumlah missing values pada setiap kolom adalah...",o:[
+["`df.isnull().sum()`","Benar. `isnull()` menghasilkan True/False untuk tiap sel, lalu `sum()` menjumlahkan True per kolom."],
+["`df.count()`","Kurang tepat. `count()` menghitung nilai yang *tidak* kosong, sehingga masih harus dikurangkan dari jumlah baris."],
+["`df.nunique()`","Salah. `nunique()` menghitung jumlah nilai unik."],
+["`df.dropna()`","Salah. `dropna()` menghapus data yang kosong, bukan menghitungnya."]],a:0},
+{t:"Membersihkan Data",q:"Untuk mengetahui berapa banyak baris yang terduplikasi dalam sebuah DataFrame, perintah yang digunakan adalah...",o:[
+["`df.drop_duplicates()`","Salah. Perintah ini langsung menghapus duplikat, bukan menghitungnya."],
+["`df.unique()`","Salah. `unique()` adalah metode Series dan mengembalikan nilai unik, bukan jumlah baris duplikat."],
+["`df.value_counts()`","Kurang tepat. Hasilnya frekuensi tiap kombinasi baris, bukan total baris duplikat."],
+["`df.duplicated().sum()`","Benar. `duplicated()` menandai baris yang sama dengan baris sebelumnya, lalu `sum()` menghitung jumlahnya."]],a:3},
+{t:"Menelaah Data",q:"Dengan metode IQR (Interquartile Range), sebuah nilai dianggap outlier apabila...",o:[
+["Nilainya sama dengan median","Salah. Median adalah pusat data, bukan pencilan."],
+["Nilainya di bawah Q1 − 1.5×IQR atau di atas Q3 + 1.5×IQR","Benar. IQR = Q3 − Q1. Batas bawah dan atas ini juga yang digunakan whisker pada boxplot."],
+["Nilainya berada di antara Q1 dan Q3","Salah. Rentang Q1–Q3 berisi 50% data tengah, justru bagian paling normal."],
+["Nilainya lebih besar dari mean","Salah. Sekitar setengah data bisa berada di atas mean; itu bukan ukuran outlier."]],a:1},
+{t:"Menelaah Data",q:"Visualisasi yang paling tepat untuk melihat bentuk distribusi (sebaran frekuensi) satu variabel numerik adalah...",o:[
+["Histogram","Benar. Histogram membagi nilai ke dalam interval (bin) dan menampilkan frekuensinya, sehingga bentuk distribusi seperti normal atau miring terlihat."],
+["Pie Chart","Salah. Pie chart untuk proporsi kategori."],
+["Scatter Plot","Salah. Scatter plot untuk hubungan dua variabel numerik."],
+["Heatmap","Salah. Heatmap biasanya untuk matriks nilai, misalnya korelasi."]],a:0},
+{t:"Menelaah Data",q:"Suatu kolom memiliki nilai mean jauh lebih besar daripada median. Hal ini menunjukkan distribusi data...",o:[
+["Simetris sempurna","Salah. Pada distribusi simetris, mean ≈ median."],
+["Miring ke kiri (negative skew)","Salah. Pada miring kiri, mean biasanya lebih kecil dari median."],
+["Miring ke kanan (positive skew)","Benar. Nilai-nilai besar di ekor kanan menarik mean ke atas, sementara median relatif tetap."],
+["Tidak memiliki variasi","Salah. Data tanpa variasi memiliki mean = median dan std = 0."]],a:2},
+{t:"Menelaah Data",q:"Untuk melihat frekuensi setiap kategori pada kolom `Status` (Developed/Developing), perintah yang tepat adalah...",o:[
+["`df['Status'].mean()`","Salah. Rata-rata tidak berlaku untuk data kategori berupa teks."],
+["`df['Status'].value_counts()`","Benar. `value_counts()` menghitung berapa kali setiap kategori muncul, diurutkan dari yang terbanyak."],
+["`df['Status'].describe()`","Kurang tepat. Untuk kolom teks hasilnya hanya count, unique, top, dan freq (kategori terbanyak), bukan frekuensi semua kategori."],
+["`df['Status'].corr()`","Salah. Korelasi untuk data numerik dan membutuhkan dua variabel."]],a:1},
+{t:"Memvalidasi Data",q:"Kolom `GDP` terbaca bertipe `object` karena ada beberapa sel berisi teks “-”. Cara yang tepat untuk mengubahnya menjadi numerik adalah...",o:[
+["`df['GDP'].astype(int)`","Salah. Perintah ini akan error karena teks “-” tidak bisa diubah langsung menjadi angka."],
+["`df['GDP'].str.upper()`","Salah. Ini hanya mengubah huruf menjadi kapital."],
+["`df['GDP'].fillna(0)`","Salah. Teks “-” bukan NaN, sehingga tidak tersentuh oleh `fillna`."],
+["`pd.to_numeric(df['GDP'], errors='coerce')`","Benar. `errors='coerce'` mengubah nilai yang tidak valid menjadi NaN, yang kemudian bisa ditangani dengan imputasi."]],a:3},
+{t:"Memvalidasi Data",q:"Saat validasi, ditemukan kolom umur berisi nilai −5 dan 250 tahun. Tindakan yang paling tepat adalah...",o:[
+["Membiarkannya karena data berasal dari sumber resmi","Salah. Sumber resmi pun bisa salah input; nilai mustahil harus diperiksa."],
+["Menganggapnya data tidak valid, lalu memperbaiki (cek ke sumber) atau menjadikannya missing value untuk ditangani","Benar. Validasi data mencakup pengecekan rentang wajar (range check). Nilai di luar batas logis diperlakukan sebagai kesalahan data."],
+["Mengalikan semua umur dengan −1","Salah. Ini mengubah semua data yang sudah benar menjadi salah."],
+["Menghapus seluruh kolom umur","Berlebihan. Hanya nilai yang tidak valid yang perlu ditangani, bukan seluruh kolom."]],a:1},
+{t:"Mengkonstruksi Data",q:"Kolom `Warna` berisi “Merah”, “Hijau”, “Biru” tanpa urutan tingkatan. Teknik encoding yang paling sesuai adalah...",o:[
+["One-Hot Encoding","Benar. Setiap kategori dijadikan kolom biner (0/1) sehingga model tidak menganggap ada urutan. Di Pandas: `pd.get_dummies()`."],
+["Label Encoding (Merah=0, Hijau=1, Biru=2)","Kurang tepat. Angka 0/1/2 bisa diartikan model sebagai urutan (Biru > Hijau > Merah), padahal tidak ada urutan."],
+["Min-Max Scaling","Salah. Scaling untuk data numerik, bukan kategori."],
+["Binning","Salah. Binning mengubah numerik menjadi kategori, bukan sebaliknya."]],a:0},
+{t:"Mengkonstruksi Data",q:"Kolom `Pendidikan` berisi “SD”, “SMP”, “SMA”, “S1” yang memiliki tingkatan. Teknik encoding yang paling tepat adalah...",o:[
+["One-Hot Encoding","Bisa dipakai, tetapi informasi urutan tingkatan menjadi hilang."],
+["Menghapus kolom","Salah. Pendidikan bisa menjadi fitur yang informatif."],
+["Ordinal Encoding (SD=1, SMP=2, SMA=3, S1=4)","Benar. Data ordinal memiliki urutan bermakna, sehingga angka berurutan mempertahankan informasi tingkatannya."],
+["Imputasi median","Salah. Imputasi untuk nilai kosong, bukan encoding."]],a:2},
+{t:"Mengkonstruksi Data",q:"Teknik Min-Max Scaling (normalisasi) mengubah nilai fitur ke dalam rentang...",o:[
+["−1 sampai 1 selalu","Salah. Rentang default Min-Max Scaling adalah 0–1, meskipun bisa diatur."],
+["Mean 0 dan standar deviasi 1","Salah. Itu hasil standarisasi (StandardScaler / z-score)."],
+["0 sampai 100","Salah. Itu skala persentase, bukan default Min-Max."],
+["0 sampai 1","Benar. Rumusnya x' = (x − min) / (max − min), sehingga nilai minimum menjadi 0 dan maksimum menjadi 1."]],a:3},
+{t:"Mengkonstruksi Data",q:"Setelah diterapkan `StandardScaler`, setiap fitur akan memiliki...",o:[
+["Mean 0 dan standar deviasi 1","Benar. Standarisasi (z-score): z = (x − mean) / std."],
+["Nilai minimum 0 dan maksimum 1","Salah. Itu hasil Min-Max Scaling."],
+["Nilai bulat semua","Salah. Hasil standarisasi berupa bilangan desimal, bisa negatif."],
+["Distribusi yang pasti normal","Salah. Standarisasi hanya menggeser dan mengubah skala; bentuk distribusinya tetap."]],a:0},
+{t:"Mengkonstruksi Data",q:"Membuat kolom baru `BMI` dari kolom `berat` dan `tinggi` (BMI = berat / tinggi²) merupakan contoh dari...",o:[
+["Data cleaning","Salah. Cleaning memperbaiki data yang salah atau kosong."],
+["Feature engineering / konstruksi fitur","Benar. Fitur baru dibuat dari fitur yang sudah ada agar informasinya lebih bermakna bagi model."],
+["Data labeling","Salah. Labeling menentukan variabel target."],
+["Imputasi","Salah. Imputasi mengisi nilai yang hilang."]],a:1},
+{t:"Menentukan Objek Data",q:"Mengapa dataset perlu dibagi menjadi data latih (train) dan data uji (test)?",o:[
+["Agar proses pelatihan lebih cepat","Bukan tujuan utama, meskipun data latih memang lebih sedikit."],
+["Agar jumlah fitur berkurang","Salah. Pembagian dilakukan per baris, bukan per kolom."],
+["Untuk mengukur kemampuan model pada data yang belum pernah dilihatnya","Benar. Data uji mensimulasikan data baru, sehingga kita dapat mendeteksi overfitting dan menilai generalisasi model."],
+["Untuk menghapus outlier","Salah. Pembagian data tidak menghapus outlier."]],a:2},
+{t:"Menentukan Objek Data",q:"Pada `train_test_split(X, y, test_size=0.2, random_state=42)`, parameter `test_size=0.2` berarti...",o:[
+["20% data digunakan sebagai data uji dan 80% sebagai data latih","Benar. `random_state` mengunci pengacakan agar hasil pembagian bisa diulang dengan hasil yang sama."],
+["20% data dihapus","Salah. Tidak ada data yang dihapus."],
+["Model dilatih selama 0.2 detik","Salah. Parameter ini tidak berkaitan dengan waktu."],
+["20 baris dijadikan data uji","Salah. Nilai desimal (0–1) diartikan sebagai proporsi; angka bulat (misalnya 20) baru diartikan jumlah baris."]],a:0},
+{t:"Mengkonstruksi Data",q:"Seorang data scientist melakukan `scaler.fit()` pada seluruh dataset, baru kemudian membaginya menjadi train dan test. Masalah apa yang terjadi?",o:[
+["Tidak ada masalah","Salah. Ada kebocoran informasi dari data uji."],
+["Model menjadi underfitting","Salah. Masalahnya pada keabsahan evaluasi, bukan kemampuan model."],
+["Jumlah data berkurang","Salah. Scaling tidak mengurangi data."],
+["Data leakage, karena statistik data uji ikut memengaruhi proses latih","Benar. Scaler seharusnya di-`fit` pada data latih saja, lalu `transform` diterapkan ke data latih dan data uji."]],a:3},
+{t:"Menentukan Label Data",q:"Label kelas sangat tidak seimbang (90% “Lulus”, 10% “Tidak Lulus”). Parameter `train_test_split` yang membantu menjaga proporsi kelas pada data latih dan uji adalah...",o:[
+["`shuffle=False`","Salah. Ini justru mematikan pengacakan."],
+["`stratify=y`","Benar. Stratifikasi membuat proporsi 90:10 tetap sama di data latih maupun data uji."],
+["`random_state=0`","Salah. Ini hanya mengunci hasil pengacakan, tidak menjaga proporsi kelas."],
+["`test_size=0.5`","Salah. Ini hanya mengubah ukuran data uji."]],a:1},
+{t:"Menelaah Data",q:"Perintah yang tepat untuk menampilkan matriks korelasi dalam bentuk peta warna (heatmap) dengan Seaborn adalah...",o:[
+["`sns.histplot(df)`","Salah. `histplot` untuk histogram."],
+["`sns.countplot(df.corr())`","Salah. `countplot` menghitung frekuensi kategori."],
+["`sns.heatmap(df.corr(numeric_only=True), annot=True)`","Benar. `df.corr()` menghitung korelasi antar kolom numerik, `heatmap` memvisualisasikannya, dan `annot=True` menampilkan angkanya."],
+["`sns.boxplot(df.corr())`","Salah. Boxplot untuk melihat sebaran dan outlier."]],a:2},
+{t:"Menelaah Data",q:"Visualisasi yang paling tepat untuk melihat pola hubungan antara `GDP` dan `Life Expectancy` (keduanya numerik) adalah...",o:[
+["Scatter Plot","Benar. Setiap titik mewakili satu observasi, sehingga pola, arah hubungan, dan outlier terlihat jelas."],
+["Pie Chart","Salah. Pie chart untuk proporsi kategori."],
+["Bar Chart","Kurang tepat. Bar chart untuk membandingkan kategori."],
+["Countplot","Salah. Countplot untuk frekuensi kategori."]],a:0},
+{t:"Menelaah Data",q:"Perintah untuk menghitung rata-rata `Life Expectancy` untuk setiap kategori `Status` adalah...",o:[
+["`df['Life Expectancy'].mean('Status')`","Salah. Sintaks ini tidak valid untuk mengelompokkan."],
+["`df.sort_values('Status').mean()`","Salah. Pengurutan tidak membuat agregasi per kelompok."],
+["`df.groupby('Status')['Life Expectancy'].mean()`","Benar. `groupby` memisahkan data per kategori, lalu `mean()` dihitung untuk setiap kelompok."],
+["`df['Status'].value_counts().mean()`","Salah. Ini rata-rata frekuensi kategori, bukan rata-rata harapan hidup."]],a:2},
+{t:"Membersihkan Data",q:"Strategi imputasi yang paling tepat untuk missing values pada kolom kategori (misalnya `Status`) adalah...",o:[
+["Mean","Salah. Mean tidak dapat dihitung untuk data teks/kategori."],
+["Modus (nilai yang paling sering muncul)","Benar. Modus berlaku untuk data kategori. Contoh: `df['Status'].fillna(df['Status'].mode()[0])`."],
+["Median","Salah. Median memerlukan data numerik yang dapat diurutkan."],
+["Standar deviasi","Salah. Standar deviasi adalah ukuran sebaran, bukan nilai pengisi."]],a:1},
+{t:"Menentukan Objek Data",q:"Dua fitur memiliki korelasi 0.97 satu sama lain (misalnya `infant deaths` dan `under-five deaths`). Tindakan yang umum dilakukan adalah...",o:[
+["Menggandakan kedua fitur","Salah. Itu memperparah redundansi."],
+["Mempertimbangkan membuang salah satunya karena multikolinearitas","Benar. Kedua fitur membawa informasi yang hampir sama. Multikolinearitas dapat membuat koefisien model linear tidak stabil dan sulit ditafsirkan."],
+["Menjadikan keduanya label","Salah. Label ditentukan oleh tujuan analisis, bukan oleh korelasi."],
+["Menghapus semua baris data","Salah. Tidak ada alasan untuk menghapus baris."]],a:1},
+{t:"Mengumpulkan Data",q:"Dataset Life Expectancy yang diunduh dari Kaggle (bersumber dari WHO) termasuk jenis data...",o:[
+["Data primer","Salah. Data primer dikumpulkan sendiri secara langsung, misalnya lewat survei atau observasi."],
+["Data sekunder","Benar. Data sekunder dikumpulkan oleh pihak lain (WHO), lalu kita gunakan kembali. Periksa metadata dan lisensinya."],
+["Data sintetis","Salah. Data sintetis dibangkitkan secara buatan (simulasi)."],
+["Data tidak terstruktur","Salah. Dataset tersebut berbentuk tabel (terstruktur)."]],a:1},
+{t:"Mengumpulkan Data",q:"Data dalam format JSON atau XML umumnya dikategorikan sebagai data...",o:[
+["Terstruktur","Kurang tepat. JSON/XML tidak selalu berbentuk tabel dengan skema baku."],
+["Tidak terstruktur","Salah. JSON/XML memiliki penanda (key/tag) yang mengatur isinya."],
+["Semi-terstruktur","Benar. JSON/XML memiliki struktur hierarki (key–value/tag), tetapi skemanya fleksibel. Pandas dapat membacanya dengan `pd.read_json()` atau `pd.json_normalize()`."],
+["Data biner","Salah. JSON/XML adalah format teks."]],a:2},
+{t:"Menentukan Objek Data",q:"Perintah untuk mengeluarkan kolom `Country` dan `Year` dari DataFrame fitur adalah...",o:[
+["`df.drop(columns=['Country', 'Year'])`","Benar. `drop(columns=...)` mengembalikan DataFrame baru tanpa kolom tersebut. Simpan hasilnya, misalnya `X = df.drop(...)`."],
+["`df.dropna(['Country', 'Year'])`","Salah. `dropna` menghapus nilai kosong."],
+["`df.remove('Country', 'Year')`","Salah. DataFrame tidak memiliki metode `remove`."],
+["`df[['Country', 'Year']]`","Salah. Ini justru *memilih* kedua kolom tersebut."]],a:0},
+{t:"Menentukan Label Data",q:"Pendekatan machine learning yang membutuhkan data berlabel (memiliki target y) disebut...",o:[
+["Unsupervised learning","Salah. Unsupervised learning (misalnya clustering) tidak memakai label."],
+["Reinforcement learning","Salah. Reinforcement learning belajar dari reward hasil interaksi dengan lingkungan."],
+["Association rule mining","Salah. Teknik ini mencari keterkaitan antar item tanpa label."],
+["Supervised learning","Benar. Model belajar memetakan fitur X ke label y yang sudah diketahui, misalnya pada klasifikasi dan regresi."]],a:3},
+{t:"Menentukan Label Data",q:"Jika target yang ingin diprediksi adalah nilai Life Expectancy dalam tahun (misalnya 72.5), jenis permasalahannya adalah...",o:[
+["Klasifikasi","Salah. Klasifikasi untuk target berupa kategori."],
+["Clustering","Salah. Clustering tidak memiliki target."],
+["Regresi","Benar. Target berupa angka kontinu diselesaikan dengan regresi, misalnya Linear Regression atau Random Forest Regressor."],
+["Asosiasi","Salah. Asosiasi untuk mencari aturan keterkaitan item."]],a:2},
+{t:"Menelaah Data",q:"Ditemukan korelasi tinggi antara penjualan es krim dan jumlah kasus tenggelam. Kesimpulan yang tepat adalah...",o:[
+["Es krim menyebabkan orang tenggelam","Salah. Korelasi tidak membuktikan sebab-akibat."],
+["Data tersebut pasti salah","Salah. Korelasinya bisa nyata, hanya saja tidak bersifat kausal."],
+["Korelasi tidak sama dengan kausalitas; kemungkinan ada variabel ketiga (misalnya musim panas) yang memengaruhi keduanya","Benar. Variabel perancu (confounding variable) dapat membuat dua variabel bergerak bersama tanpa saling memengaruhi."],
+["Kasus tenggelam menyebabkan penjualan es krim naik","Salah. Ini juga menyimpulkan sebab-akibat tanpa bukti."]],a:2}
+];
+
+</script>
+<script>
+(function(){
+  const PASS = 75;            // batas lulus latihan (%), silakan ubah sesuai kebutuhan
+  const KEY = "kuis-ids-last";
+  const L = ["A","B","C","D"];
+  const $ = s => document.querySelector(s);
+
+  let S = null;   // state sesi
+  let tick = null;
+
+  function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function fmt(s){ // `kode` dan *miring*
+    return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  }
+  function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function mmss(sec){const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+  function store(k,v){try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){return null;}}
+
+  function show(id){["#scr-start","#scr-quiz","#scr-result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0,behavior:"smooth"});}
+
+  function lastInfo(){
+    const r = store(KEY);
+    $("#lastInfo").innerHTML = r ? `Hasil terakhir${r.nama?" ("+esc(r.nama)+")":""}: <b>${r.benar}/${r.total}</b> (${r.pct}%) · ${esc(r.tgl)}` : "";
+  }
+
+  function start(indices){
+    const mode = document.querySelector("input[name=mode]:checked").value;
+    const acakSoal = $("#acakSoal").checked, acakOpsi = $("#acakOpsi").checked;
+    let ids = indices || BANK.map((_,i)=>i);
+    if(!indices){
+      const n = +document.querySelector("input[name=jml]:checked").value;
+      if(acakSoal || n<ids.length) ids = shuffle(ids);
+      ids = ids.slice(0,n);
+      if(!acakSoal) ids.sort((a,b)=>a-b);
+    } else if(acakSoal) ids = shuffle(ids);
+    S = {
+      mode, nama: $("#nama").value.trim(),
+      items: ids.map(id=>({id, order: acakOpsi ? shuffle([0,1,2,3]) : [0,1,2,3], pick:null})),
+      cur:0, t0:Date.now(), done:false
+    };
+    clearInterval(tick);
+    tick = setInterval(()=>{ if(S && !S.done) $("#timer").textContent = mmss(Math.floor((Date.now()-S.t0)/1000)); },1000);
+    $("#timer").textContent="00:00";
+    buildGrid(); render(); show("#scr-quiz");
+  }
+
+  function buildGrid(){
+    const g=$("#grid"); g.innerHTML="";
+    S.items.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;b.onclick=()=>{S.cur=i;render();};g.appendChild(b);});
+  }
+
+  function render(){
+    const it=S.items[S.cur], q=BANK[it.id], n=S.items.length;
+    const answered = it.pick!==null, learn = S.mode==="belajar";
+    $("#qnum").textContent=`Soal ${S.cur+1} dari ${n}`;
+    $("#qtopic").textContent=q.t;
+    $("#prog").style.width = (S.items.filter(x=>x.pick!==null).length/n*100)+"%";
+    $("#qtext").innerHTML=fmt(q.q);
+    const box=$("#qbox"), lock = learn && answered;
+    box.classList.toggle("locked",lock); box.classList.toggle("reveal",lock);
+    const v=$("#verdict"); v.className="verdict";
+    if(lock){ const ok = it.pick===q.a; v.classList.add(ok?"ok":"bad"); v.textContent = ok?"✓ Jawaban Anda benar.":"✗ Jawaban Anda belum tepat. Jawaban yang benar: "+L[it.order.indexOf(q.a)]+"."; }
+    const o=$("#opts"); o.innerHTML="";
+    it.order.forEach((oi,pos)=>{
+      const [txt,why]=q.o[oi];
+      const b=document.createElement("button"); b.className="opt"; b.type="button";
+      if(lock){ if(oi===q.a) b.classList.add("correct"); else if(oi===it.pick) b.classList.add("wrong"); }
+      else if(oi===it.pick) b.classList.add("picked");
+      b.innerHTML=`<span class="k">${L[pos]}</span><span class="body">${fmt(txt)}<span class="why">${fmt(why)}</span></span>`;
+      b.onclick=()=>choose(pos);
+      o.appendChild(b);
+    });
+    $("#btnPrev").disabled = S.cur===0;
+    $("#btnNext").textContent = S.cur===n-1 ? "Selesai ✓" : "Berikutnya →";
+    [...$("#grid").children].forEach((b,i)=>{
+      const x=S.items[i]; b.className="";
+      if(x.pick!==null){ if(learn){ b.classList.add(x.pick===BANK[x.id].a?"g-ok":"g-bad"); } else b.classList.add("ans"); }
+      if(i===S.cur) b.classList.add("cur");
+    });
+  }
+
+  function choose(pos){
+    const it=S.items[S.cur];
+    if(S.mode==="belajar" && it.pick!==null) return;  // terkunci setelah dijawab
+    it.pick = it.order[pos];
+    render();
+  }
+
+  function next(){ if(S.cur<S.items.length-1){S.cur++;render();} else finish(); }
+  function prev(){ if(S.cur>0){S.cur--;render();} }
+
+  function finish(){
+    const kosong = S.items.filter(x=>x.pick===null).length;
+    if(kosong && !confirmInline(kosong)) return;
+    S.done=true; clearInterval(tick);
+    result();
+  }
+  // konfirmasi tanpa dialog browser: tekan "Kumpulkan" dua kali bila masih ada soal kosong
+  let armed=false, armT=null;
+  function confirmInline(k){
+    if(armed){armed=false;clearTimeout(armT);$("#btnFinish").textContent="Kumpulkan";return true;}
+    armed=true; $("#btnFinish").textContent=`${k} soal belum dijawab. Klik lagi untuk kumpulkan`;
+    armT=setTimeout(()=>{armed=false;$("#btnFinish").textContent="Kumpulkan";},4000);
+    return false;
+  }
+
+  function result(){
+    const n=S.items.length, benar=S.items.filter(x=>x.pick===BANK[x.id].a).length;
+    const pct=Math.round(benar/n*100), dur=Math.floor((Date.now()-S.t0)/1000), lulus=pct>=PASS;
+    const ring=$("#ring"); ring.style.setProperty("--p",pct); ring.style.setProperty("--c",lulus?"var(--ok)":"var(--bad)");
+    $("#pct").textContent=pct+"%"; $("#frac").textContent=`${benar}/${n} benar`;
+    $("#resTitle").textContent = S.nama ? "Hasil " + S.nama : "Hasil Kuis";
+    $("#resBadge").innerHTML = lulus ? `<span class="badge ok">Lulus latihan (≥ ${PASS}%)</span>` : `<span class="badge bad">Belum mencapai ${PASS}%, ayo ulangi</span>`;
+    const salah = S.items.filter(x=>x.pick!==null && x.pick!==BANK[x.id].a).length, kosong=n-benar-salah;
+    $("#resMeta").textContent = `Benar ${benar} · Salah ${salah} · Tidak dijawab ${kosong} · Waktu ${mmss(dur)} · Mode ${S.mode}`;
+    // per topik
+    const tp={}; S.items.forEach(x=>{const t=BANK[x.id].t; tp[t]=tp[t]||{b:0,n:0}; tp[t].n++; if(x.pick===BANK[x.id].a) tp[t].b++;});
+    $("#topicTbl").innerHTML = Object.entries(tp).sort((a,b)=>a[1].b/a[1].n-b[1].b/b[1].n).map(([t,v])=>
+      `<tr><td>${esc(t)}</td><td class="num">${v.b}/${v.n}</td><td><div class="bar"><i style="width:${v.b/v.n*100}%"></i></div></td></tr>`).join("");
+    $("#btnUlangSalah").disabled = benar===n;
+    store(KEY,{nama:S.nama,benar,total:n,pct,tgl:new Date().toLocaleString("id-ID")});
+    filterReview("all");
+    show("#scr-result");
+  }
+
+  function filterReview(f){
+    [...$("#tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.f===f));
+    const html = S.items.map((x,i)=>{
+      const q=BANK[x.id], ok=x.pick===q.a;
+      if(f==="wrong" && ok) return ""; if(f==="right" && !ok) return "";
+      const v = x.pick===null ? `<div class="verdict skip">— Tidak dijawab. Jawaban benar: ${L[x.order.indexOf(q.a)]}</div>`
+              : ok ? `<div class="verdict ok">✓ Benar</div>` : `<div class="verdict bad">✗ Salah. Jawaban benar: ${L[x.order.indexOf(q.a)]}</div>`;
+      const opts = x.order.map((oi,pos)=>{
+        const cls = oi===q.a ? "correct" : (oi===x.pick ? "wrong" : "");
+        return `<div class="opt ${cls}"><span class="k">${L[pos]}</span><span class="body">${fmt(q.o[oi][0])}<span class="why">${fmt(q.o[oi][1])}</span></span></div>`;
+      }).join("");
+      return `<div class="review-item reveal"><span class="pill">${i+1} · ${esc(q.t)}</span><div class="qtext">${fmt(q.q)}</div>${v}${opts}</div>`;
+    }).join("");
+    $("#review").innerHTML = html || `<p class="lead" style="margin-top:14px">Tidak ada soal pada filter ini.</p>`;
+  }
+
+  // events
+  $("#btnMulai").onclick=()=>start();
+  $("#btnNext").onclick=next; $("#btnPrev").onclick=prev; $("#btnFinish").onclick=finish;
+  $("#btnUlang").onclick=()=>{ lastInfo(); show("#scr-start"); };
+  $("#btnUlangSalah").onclick=()=>{ const ids=S.items.filter(x=>x.pick!==BANK[x.id].a).map(x=>x.id); start(ids); };
+  $("#btnCetak").onclick=()=>window.print();
+  $("#tabs").onclick=e=>{ if(e.target.dataset.f) filterReview(e.target.dataset.f); };
+  document.addEventListener("keydown",e=>{
+    if($("#scr-quiz").classList.contains("hidden") || e.target.tagName==="INPUT") return;
+    const k=e.key.toUpperCase(), map={A:0,B:1,C:2,D:3,"1":0,"2":1,"3":2,"4":3};
+    if(k in map){ choose(map[k]); }
+    else if(e.key==="ArrowRight") next();
+    else if(e.key==="ArrowLeft") prev();
+  });
+  lastInfo();
+})();
+</script>
+</body>
+</html>
